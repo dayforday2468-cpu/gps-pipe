@@ -107,8 +107,12 @@ def _prepare_road_network(
         truncate_by_edge=True,
     )
 
-    return ox.convert.to_undirected(
+    projected_graph = ox.project_graph(
         truncated_graph,
+    )
+
+    return ox.convert.to_undirected(
+        projected_graph,
     )
 
 

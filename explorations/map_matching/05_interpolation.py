@@ -76,18 +76,11 @@ if __name__ == "__main__":
         margin=ROAD_NETWORK_VIEW_MARGIN,
     )
 
-    # Map Matching에서는 평면 좌표계 + 무방향 그래프를 사용한다.
-    projected_road_network = ox.convert.to_undirected(
-        ox.project_graph(
-            road_network,
-        )
-    )
-
     # 전체 position을 projection한 뒤 segment 정보를 결합한다.
     projected_all_positions = (
         project_positions(
             raw_positions,
-            projected_road_network.graph["crs"],
+            road_network.graph["crs"],
         )
         .join(
             position_segments,
@@ -109,7 +102,7 @@ if __name__ == "__main__":
     )
 
     edges = ox.graph_to_gdfs(
-        projected_road_network,
+        road_network,
         nodes=False,
         edges=True,
     )
@@ -132,7 +125,7 @@ if __name__ == "__main__":
     # Viterbi Map Matching
     matched_positions = (
         viterbi_map_matching(
-            projected_road_network,
+            road_network,
             movements,
             projected_moving_positions,
             candidate_positions,
@@ -144,7 +137,7 @@ if __name__ == "__main__":
 
     # Matched position 사이의 공간 및 시간 경로를 보간한다.
     matched_path_points = interpolate_matched_paths(
-        projected_road_network,
+        road_network,
         movements,
         matched_positions,
         raw_positions,
@@ -155,7 +148,12 @@ if __name__ == "__main__":
         raw_positions,
         matched_positions,
         matched_path_points,
-        projected_road_network.graph["crs"],
+        road_network.graph["crs"],
+    )
+
+    projected_corrected_positions = project_positions(
+        corrected_positions,
+        road_network.graph["crs"],
     )
 
     print("=== Corrected Trajectory ===")
@@ -177,7 +175,7 @@ if __name__ == "__main__":
     )
 
     visualizer.add(
-        corrected_positions,
+        projected_corrected_positions,
         label="Corrected Trajectory",
         point_size=6,
         point_color="red",

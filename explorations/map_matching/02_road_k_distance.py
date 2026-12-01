@@ -74,19 +74,13 @@ if __name__ == "__main__":
         margin=ROAD_NETWORK_VIEW_MARGIN,
     )
 
-    projected_road_network = ox.convert.to_undirected(
-        ox.project_graph(
-            road_network,
-        )
-    )
-
     projected_positions = project_positions(
         moving_positions,
-        projected_road_network.graph["crs"],
+        road_network.graph["crs"],
     )
 
     edges = ox.graph_to_gdfs(
-        projected_road_network,
+        road_network,
         nodes=False,
         edges=True,
     )

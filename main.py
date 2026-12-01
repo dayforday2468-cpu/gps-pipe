@@ -113,16 +113,10 @@ if __name__ == "__main__":
         margin=ROAD_NETWORK_VIEW_MARGIN,
     )
 
-    projected_road_network = ox.convert.to_undirected(
-        ox.project_graph(
-            road_network,
-        )
-    )
-
     # GPS 좌표를 도로망과 동일한 좌표계의 x, y 좌표로 변환한다.
     projected_positions = project_positions(
         moving_positions,
-        projected_road_network.graph["crs"],
+        road_network.graph["crs"],
     )
 
     save_dataframe(
@@ -133,7 +127,7 @@ if __name__ == "__main__":
 
     # 도로 edge를 GeoDataFrame으로 변환한다.
     edges = ox.graph_to_gdfs(
-        projected_road_network,
+        road_network,
         nodes=False,
         edges=True,
     )
@@ -167,7 +161,7 @@ if __name__ == "__main__":
     beta = 50.0
 
     matched_positions = viterbi_map_matching(
-        projected_road_network,
+        road_network,
         movements,
         projected_positions,
         candidate_positions,
@@ -183,7 +177,7 @@ if __name__ == "__main__":
 
     # Matched position 사이의 최단 도로 경로를 보간한다.
     matched_path_points = interpolate_matched_paths(
-        projected_road_network,
+        road_network,
         movements,
         matched_positions,
         clustered_data,
@@ -200,7 +194,7 @@ if __name__ == "__main__":
         clustered_data,
         matched_positions,
         matched_path_points,
-        projected_road_network.graph["crs"],
+        road_network.graph["crs"],
     )
 
     save_dataframe(

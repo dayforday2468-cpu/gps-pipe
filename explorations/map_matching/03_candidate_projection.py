@@ -5,10 +5,7 @@ import osmnx as ox
 import polars as pl
 
 from modules.dbscan import st_dbscan
-from modules.map_matching import (
-    generate_candidate_positions,
-    viterbi_map_matching,
-)
+from modules.map_matching import generate_candidate_positions
 from modules.parameter_tuning import (
     calculate_road_k_distances,
     calculate_spatial_k_distances,
@@ -78,19 +75,13 @@ if __name__ == "__main__":
         margin=ROAD_NETWORK_VIEW_MARGIN,
     )
 
-    projected_road_network = ox.convert.to_undirected(
-        ox.project_graph(
-            road_network,
-        )
-    )
-
     projected_positions = project_positions(
         moving_positions,
-        projected_road_network.graph["crs"],
+        road_network.graph["crs"],
     )
 
     edges = ox.graph_to_gdfs(
-        projected_road_network,
+        road_network,
         nodes=False,
         edges=True,
     )
@@ -112,38 +103,22 @@ if __name__ == "__main__":
         search_radius=search_radius,
     )
 
-    # Viterbi Map Matching을 수행한다.
-    sigma_z = 20.0
-    beta = 50.0
-
-    matched_candidates = viterbi_map_matching(
-        projected_road_network,
-        movements,
-        projected_positions,
-        candidate_positions,
-        sigma_z=sigma_z,
-        beta=beta,
-    )
-
-    print("=== Viterbi Map Matching ===")
+    print("=== Candidate Projection ===")
     print(f"Raw points: {raw_positions.height}")
     print(f"Clusters: {clusters.height}")
     print(f"Movements: {movements.height}")
     print(f"Moving points: {projected_positions.height}")
     print(f"Candidate positions: {candidate_positions.height}")
-    print(f"Matched positions: {matched_candidates.height}")
     print(f"Search radius: {search_radius:.2f} m")
-    print(f"sigma_z: {sigma_z}")
-    print(f"beta: {beta}")
-    print(matched_candidates.head())
+    print(candidate_positions.head())
 
     visualizer = GPSVisualizer(
-        title=f"Viterbi Map Matching - {time_range}",
+        title=f"GPS Candidate Road Projections - {time_range}",
         show_legend=True,
     )
 
     visualizer.add_road_network(
-        projected_road_network,
+        road_network,
     )
 
     visualizer.add(
@@ -152,16 +127,14 @@ if __name__ == "__main__":
         point_size=4,
         point_color="red",
         alpha=0.7,
-        show_line=True,
     )
 
     visualizer.add(
-        matched_candidates,
-        label="Map Matched",
-        point_size=5,
+        candidate_positions,
+        label="Candidates",
+        point_size=4,
         point_color="blue",
-        alpha=0.9,
-        show_line=True,
+        alpha=0.8,
     )
 
-    visualizer.animate()
+    visualizer.show()
