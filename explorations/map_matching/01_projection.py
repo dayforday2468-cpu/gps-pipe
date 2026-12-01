@@ -1,6 +1,5 @@
 from datetime import datetime
 
-import osmnx as ox
 
 from modules.primitives.config import ROAD_NETWORK_VIEW_MARGIN
 from modules.primitives.datafilter import filter_points
@@ -29,11 +28,11 @@ if __name__ == "__main__":
 
     projected_positions = project_positions(
         raw_filtered,
-        road_network.graph["crs"],
+        road_network.network.graph["crs"],
     )
 
     print("=== Projected Road Network ===")
-    print(f"CRS: {road_network.graph['crs']}")
+    print(f"CRS: {road_network.network.graph['crs']}")
     print(projected_positions.head())
 
     visualizer = GPSVisualizer(
@@ -41,7 +40,7 @@ if __name__ == "__main__":
         show_legend=True,
     )
 
-    visualizer.add_road_network(road_network)
+    visualizer.add_road_network(road_network.network)
 
     visualizer.add(
         projected_positions,

@@ -1,7 +1,6 @@
 from datetime import datetime
 
 import math
-import osmnx as ox
 import polars as pl
 
 from modules.dbscan import st_dbscan
@@ -80,7 +79,7 @@ if __name__ == "__main__":
     projected_all_positions = (
         project_positions(
             raw_positions,
-            road_network.graph["crs"],
+            road_network.network.graph["crs"],
         )
         .join(
             position_segments,
@@ -101,16 +100,10 @@ if __name__ == "__main__":
         .sort("position_id")
     )
 
-    edges = ox.graph_to_gdfs(
-        road_network,
-        nodes=False,
-        edges=True,
-    )
-
     # Candidate search radius 추정
     road_k_distances = calculate_road_k_distances(
         projected_moving_positions,
-        edges,
+        road_network.edges,
         k=3,
     )
 
@@ -118,14 +111,14 @@ if __name__ == "__main__":
 
     candidate_positions = generate_candidate_positions(
         projected_moving_positions,
-        edges,
+        road_network.edges,
         search_radius=search_radius,
     )
 
     # Viterbi Map Matching
     matched_positions = (
         viterbi_map_matching(
-            road_network,
+            road_network.network,
             movements,
             projected_moving_positions,
             candidate_positions,
@@ -137,7 +130,7 @@ if __name__ == "__main__":
 
     # Matched position 사이의 공간 및 시간 경로를 보간한다.
     matched_path_points = interpolate_matched_paths(
-        road_network,
+        road_network.network,
         movements,
         matched_positions,
         raw_positions,
@@ -148,12 +141,12 @@ if __name__ == "__main__":
         raw_positions,
         matched_positions,
         matched_path_points,
-        road_network.graph["crs"],
+        road_network.network.graph["crs"],
     )
 
     projected_corrected_positions = project_positions(
         corrected_positions,
-        road_network.graph["crs"],
+        road_network.network.graph["crs"],
     )
 
     print("=== Corrected Trajectory ===")
@@ -169,9 +162,9 @@ if __name__ == "__main__":
         show_legend=True,
     )
 
-    # corrected_positions는 위경도이므로 projection 전 도로망을 사용한다.
+    # 보정된 궤적은 도로망 좌표계로 투영해 시각화한다.
     visualizer.add_road_network(
-        road_network,
+        road_network.network,
     )
 
     visualizer.add(

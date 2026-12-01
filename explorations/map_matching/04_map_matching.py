@@ -1,7 +1,6 @@
 from datetime import datetime
 
 import math
-import osmnx as ox
 import polars as pl
 
 from modules.dbscan import st_dbscan
@@ -80,13 +79,7 @@ if __name__ == "__main__":
 
     projected_positions = project_positions(
         moving_positions,
-        road_network.graph["crs"],
-    )
-
-    edges = ox.graph_to_gdfs(
-        road_network,
-        nodes=False,
-        edges=True,
+        road_network.network.graph["crs"],
     )
 
     # 후보 도로 탐색을 위한 search radius를 추정한다.
@@ -94,7 +87,7 @@ if __name__ == "__main__":
 
     road_k_distances = calculate_road_k_distances(
         projected_positions,
-        edges,
+        road_network.edges,
         k=road_k,
     )
 
@@ -102,7 +95,7 @@ if __name__ == "__main__":
 
     candidate_positions = generate_candidate_positions(
         projected_positions,
-        edges,
+        road_network.edges,
         search_radius=search_radius,
     )
 
@@ -111,7 +104,7 @@ if __name__ == "__main__":
     beta = 50.0
 
     matched_candidates = viterbi_map_matching(
-        road_network,
+        road_network.network,
         movements,
         projected_positions,
         candidate_positions,
@@ -137,7 +130,7 @@ if __name__ == "__main__":
     )
 
     visualizer.add_road_network(
-        road_network,
+        road_network.network,
     )
 
     visualizer.add(

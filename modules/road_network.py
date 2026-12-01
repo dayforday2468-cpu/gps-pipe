@@ -1,9 +1,11 @@
 import json
 import math
 from pathlib import Path
+from dataclasses import dataclass
 from typing import NamedTuple
 
 import networkx as nx
+import geopandas as gpd
 import osmnx as ox
 import polars as pl
 from shapely.geometry import LineString
@@ -18,6 +20,23 @@ from modules.primitives.schema import CandidatePositionSchema
 
 GRAPH_PATH = Path(ROAD_NETWORK_DIR) / "road_network.graphml"
 METADATA_PATH = Path(ROAD_NETWORK_DIR) / "metadata.json"
+
+
+@dataclass
+class RoadNetwork:
+    network: nx.MultiGraph
+    edges: gpd.GeoDataFrame
+
+    @classmethod
+    def from_graph(cls, network: nx.MultiGraph) -> "RoadNetwork":
+        return cls(
+            network=network,
+            edges=ox.graph_to_gdfs(
+                network,
+                nodes=False,
+                edges=True,
+            ),
+        )
 
 
 class Bounds(NamedTuple):
@@ -120,7 +139,7 @@ def _prepare_road_network(
 def load_road_network(
     positions: pl.DataFrame,
     margin: float,
-) -> nx.MultiGraph:
+) -> RoadNetwork:
     if margin < 0:
         raise ValueError("margin must be greater than or equal to 0")
 
@@ -152,10 +171,10 @@ def load_road_network(
                 GRAPH_PATH,
             )
 
-            return _prepare_road_network(
+            return RoadNetwork.from_graph(_prepare_road_network(
                 cached_graph,
                 requested_bounds,
-            )
+            ))
 
     cache_bounds = _expand_bounds(
         bounds,
@@ -194,10 +213,10 @@ def load_road_network(
         encoding="utf-8",
     )
 
-    return _prepare_road_network(
+    return RoadNetwork.from_graph(_prepare_road_network(
         graph,
         requested_bounds,
-    )
+    ))
 
 
 def find_shortest_road_path(

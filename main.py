@@ -1,7 +1,6 @@
 import math
 from datetime import datetime
 
-import osmnx as ox
 import polars as pl
 
 from modules.dbscan import st_dbscan
@@ -116,7 +115,7 @@ if __name__ == "__main__":
     # GPS 좌표를 도로망과 동일한 좌표계의 x, y 좌표로 변환한다.
     projected_positions = project_positions(
         moving_positions,
-        road_network.graph["crs"],
+        road_network.network.graph["crs"],
     )
 
     save_dataframe(
@@ -125,19 +124,12 @@ if __name__ == "__main__":
         ProjectedPositionSchema,
     )
 
-    # 도로 edge를 GeoDataFrame으로 변환한다.
-    edges = ox.graph_to_gdfs(
-        road_network,
-        nodes=False,
-        edges=True,
-    )
-
     # Map Matching 후보 탐색을 위한 search radius를 추정한다.
     road_k = 3
 
     road_k_distances = calculate_road_k_distances(
         projected_positions,
-        edges,
+        road_network.edges,
         k=road_k,
     )
 
@@ -146,7 +138,7 @@ if __name__ == "__main__":
     # Search radius 내의 도로에 projection하여 후보 위치를 생성한다.
     candidate_positions = generate_candidate_positions(
         projected_positions,
-        edges,
+        road_network.edges,
         search_radius=search_radius,
     )
 
@@ -161,7 +153,7 @@ if __name__ == "__main__":
     beta = 50.0
 
     matched_positions = viterbi_map_matching(
-        road_network,
+        road_network.network,
         movements,
         projected_positions,
         candidate_positions,
@@ -177,7 +169,7 @@ if __name__ == "__main__":
 
     # Matched position 사이의 최단 도로 경로를 보간한다.
     matched_path_points = interpolate_matched_paths(
-        road_network,
+        road_network.network,
         movements,
         matched_positions,
         clustered_data,
@@ -194,7 +186,7 @@ if __name__ == "__main__":
         clustered_data,
         matched_positions,
         matched_path_points,
-        road_network.graph["crs"],
+        road_network.network.graph["crs"],
     )
 
     save_dataframe(

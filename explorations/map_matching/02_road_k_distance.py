@@ -2,7 +2,6 @@ from datetime import datetime
 
 import math
 import matplotlib.pyplot as plt
-import osmnx as ox
 import polars as pl
 
 from modules.dbscan import st_dbscan
@@ -76,13 +75,7 @@ if __name__ == "__main__":
 
     projected_positions = project_positions(
         moving_positions,
-        road_network.graph["crs"],
-    )
-
-    edges = ox.graph_to_gdfs(
-        road_network,
-        nodes=False,
-        edges=True,
+        road_network.network.graph["crs"],
     )
 
     # 각 GPS point에서 k번째로 가까운 도로까지의 거리를 계산한다.
@@ -90,7 +83,7 @@ if __name__ == "__main__":
 
     road_k_distances = calculate_road_k_distances(
         projected_positions,
-        edges,
+        road_network.edges,
         k=road_k,
     )
 
