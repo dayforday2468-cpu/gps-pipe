@@ -40,8 +40,8 @@ if __name__ == "__main__":
     )
 
     plt.xlabel("Points sorted by k-distance")
-    plt.ylabel(f"{k}-NN distance (m)")
-    plt.title(f"Spatial {k}-distance graph - {time_range}")
+    plt.ylabel(f"{min_pts}-NN distance (m)")
+    plt.title(f"Spatial {min_pts}-distance graph - {time_range}")
     plt.grid()
     plt.legend()
     plt.show()
