@@ -1,3 +1,4 @@
+import math
 from collections.abc import Callable
 
 import geopandas as gpd
@@ -8,6 +9,10 @@ from shapely.geometry import Point
 from modules.haversine import haversine_expr
 from modules.primitives.decorators import measure_time
 from modules.primitives.schema import GeographicPositionSchema, validate_schema_columns
+
+
+def estimate_min_pts(n: int) -> int:
+    return math.ceil(math.log(n))
 
 
 def _calculate_k_distances(

@@ -1,10 +1,10 @@
 from datetime import datetime
 
-import math
 import polars as pl
 
 from modules.dbscan import st_dbscan
 from modules.parameter_tuning import (
+    estimate_min_pts,
     calculate_spatial_k_distances,
     calculate_temporal_k_distances,
     find_knee,
@@ -28,7 +28,7 @@ if __name__ == "__main__":
         end,
     )
 
-    min_pts = math.ceil(math.log(len(positions)))
+    min_pts = estimate_min_pts(len(positions))
 
     spatial_k_distances = calculate_spatial_k_distances(
         positions,

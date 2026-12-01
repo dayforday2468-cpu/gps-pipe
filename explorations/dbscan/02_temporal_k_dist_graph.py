@@ -1,9 +1,8 @@
 from datetime import datetime
-import math
 
 import matplotlib.pyplot as plt
 
-from modules.parameter_tuning import calculate_temporal_k_distances, find_knee
+from modules.parameter_tuning import calculate_temporal_k_distances, find_knee, estimate_min_pts
 from modules.primitives.datafilter import filter_points
 from modules.primitives.pipeline import initialize_pipeline
 
@@ -20,7 +19,7 @@ if __name__ == "__main__":
         end,
     )
 
-    min_pts = math.ceil(math.log(len(positions)))
+    min_pts = estimate_min_pts(len(positions))
 
     k_distances = calculate_temporal_k_distances(
         positions,

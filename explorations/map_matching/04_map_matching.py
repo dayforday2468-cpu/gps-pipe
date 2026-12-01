@@ -1,6 +1,5 @@
 from datetime import datetime
 
-import math
 import polars as pl
 
 from modules.dbscan import st_dbscan
@@ -9,6 +8,7 @@ from modules.map_matching import (
     viterbi_map_matching,
 )
 from modules.parameter_tuning import (
+    estimate_min_pts,
     calculate_road_k_distances,
     calculate_spatial_k_distances,
     calculate_temporal_k_distances,
@@ -37,7 +37,7 @@ if __name__ == "__main__":
     )
 
     # ST-DBSCAN을 실행한다.
-    min_pts = math.ceil(math.log(len(raw_positions)))
+    min_pts = estimate_min_pts(len(raw_positions))
 
     spatial_k_distances = calculate_spatial_k_distances(
         raw_positions,

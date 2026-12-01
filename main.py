@@ -1,4 +1,3 @@
-import math
 from datetime import datetime
 
 import polars as pl
@@ -10,6 +9,7 @@ from modules.interpolation import (
 )
 from modules.map_matching import generate_candidate_positions, viterbi_map_matching
 from modules.parameter_tuning import (
+    estimate_min_pts,
     calculate_road_k_distances,
     calculate_spatial_k_distances,
     calculate_temporal_k_distances,
@@ -56,7 +56,7 @@ if __name__ == "__main__":
     )
 
     # ST-DBSCAN 파라미터를 추정하고 이동 및 체류 클러스터를 생성한다.
-    min_pts = math.ceil(math.log(len(raw_positions)))
+    min_pts = estimate_min_pts(len(raw_positions))
 
     spatial_k_distances = calculate_spatial_k_distances(
         raw_positions,
