@@ -50,7 +50,7 @@ if __name__ == "__main__":
     )
 
     save_dataframe(
-        raw_positions.select(list(RawPositionSchema.model_fields.keys())),
+        raw_positions,
         f"{PROCESSED_DIR}/raw_positions_filtered.csv",
         RawPositionSchema,
     )
@@ -79,19 +79,19 @@ if __name__ == "__main__":
     )
 
     save_dataframe(
-        position_segments.select(list(PositionSegmentSchema.model_fields.keys())),
+        position_segments,
         f"{PROCESSED_DIR}/position_segments.csv",
         PositionSegmentSchema,
     )
 
     save_dataframe(
-        clusters.select(list(ClusterSchema.model_fields.keys())),
+        clusters,
         f"{PROCESSED_DIR}/clusters.csv",
         ClusterSchema,
     )
 
     save_dataframe(
-        movements.select(list(MovementSchema.model_fields.keys())),
+        movements,
         f"{PROCESSED_DIR}/movements.csv",
         MovementSchema,
     )
@@ -118,7 +118,7 @@ if __name__ == "__main__":
     )
 
     save_dataframe(
-        projected_positions.select(list(ProjectedPositionSchema.model_fields.keys())),
+        projected_positions,
         f"{PROCESSED_DIR}/projected_positions.csv",
         ProjectedPositionSchema,
     )
@@ -142,7 +142,7 @@ if __name__ == "__main__":
     )
 
     save_dataframe(
-        candidate_positions.select(list(CandidatePositionSchema.model_fields.keys())),
+        candidate_positions,
         f"{PROCESSED_DIR}/candidate_positions.csv",
         CandidatePositionSchema,
     )
@@ -161,7 +161,7 @@ if __name__ == "__main__":
     )
 
     save_dataframe(
-        matched_positions.select(list(CandidatePositionSchema.model_fields.keys())),
+        matched_positions,
         f"{PROCESSED_DIR}/matched_positions.csv",
         CandidatePositionSchema,
     )
@@ -175,7 +175,7 @@ if __name__ == "__main__":
     )
 
     save_dataframe(
-        matched_path_points.select(list(MatchedPathPointSchema.model_fields.keys())),
+        matched_path_points,
         f"{PROCESSED_DIR}/matched_path_points.csv",
         MatchedPathPointSchema,
     )
@@ -189,7 +189,7 @@ if __name__ == "__main__":
     )
 
     save_dataframe(
-        corrected_data.select(list(CorrectedPositionSchema.model_fields.keys())),
+        corrected_data,
         f"{PROCESSED_DIR}/corrected_positions.csv",
         CorrectedPositionSchema,
     )
