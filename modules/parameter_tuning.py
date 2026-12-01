@@ -18,8 +18,8 @@ def _calculate_k_distances(
     if k < 1:
         raise ValueError("k must be greater than or equal to 1")
 
-    if len(df) <= k:
-        raise ValueError("number of points must be greater than k")
+    if len(df) < k:
+        raise ValueError("number of points must be greater than or equal to k")
 
     distances = []
 
@@ -28,7 +28,7 @@ def _calculate_k_distances(
 
         distance_df = df.with_columns(distance_expr(point).alias("distance"))
 
-        k_distance = distance_df.get_column("distance").sort()[k]
+        k_distance = distance_df.get_column("distance").sort()[k - 1]
 
         distances.append(k_distance)
 

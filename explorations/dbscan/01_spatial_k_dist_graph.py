@@ -21,11 +21,10 @@ if __name__ == "__main__":
     )
 
     min_pts = math.ceil(math.log(len(positions)))
-    k = min_pts
 
     k_distances = calculate_spatial_k_distances(
         positions,
-        k=k,
+        k=min_pts,
     )
 
     eps = find_knee(k_distances)
