@@ -28,7 +28,7 @@ def _calculate_k_distances(
 
         distance_df = df.with_columns(distance_expr(point).alias("distance"))
 
-        k_distance = distance_df.get_column("distance").sort()[k - 1]
+        k_distance = distance_df.get_column("distance").bottom_k(k).max()
 
         distances.append(k_distance)
 
