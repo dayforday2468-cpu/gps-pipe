@@ -16,7 +16,11 @@ from modules.primitives.config import (
     ROAD_NETWORK_DIR,
 )
 from modules.primitives.decorators import measure_time
-from modules.primitives.schema import CandidatePositionSchema
+from modules.primitives.schema import (
+    CandidatePositionSchema,
+    GeographicPositionSchema,
+    validate_schema_columns,
+)
 
 GRAPH_PATH = Path(ROAD_NETWORK_DIR) / "road_network.graphml"
 METADATA_PATH = Path(ROAD_NETWORK_DIR) / "metadata.json"
@@ -49,14 +53,13 @@ class Bounds(NamedTuple):
 def _calculate_bounds(
     positions: pl.DataFrame,
 ) -> Bounds:
+    validate_schema_columns(
+        positions,
+        GeographicPositionSchema,
+    )
+
     if positions.is_empty():
         raise ValueError("positions must not be empty")
-
-    required_columns = {"latitude", "longitude"}
-    missing_columns = required_columns - set(positions.columns)
-
-    if missing_columns:
-        raise ValueError(f"required columns are missing: {missing_columns}")
 
     return Bounds(
         west=positions.get_column("longitude").min(),
