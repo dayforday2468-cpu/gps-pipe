@@ -3,7 +3,7 @@ import math
 import networkx as nx
 import polars as pl
 
-from modules.primitives.decorators import measure_time
+from modules.primitives.instrumentation import measure_time
 from modules.primitives.schema import (
     CandidatePositionSchema,
     MatchedPathPointSchema,

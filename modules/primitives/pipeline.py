@@ -13,7 +13,7 @@ from modules.primitives.dataload import (
     load_visits_batches,
 )
 from modules.primitives.datastore import load_csv_batches, save_batches
-from modules.primitives.decorators import measure_time
+from modules.primitives.instrumentation import measure_time
 from modules.primitives.schema import (
     ActivitySchema,
     RawPositionSchema,

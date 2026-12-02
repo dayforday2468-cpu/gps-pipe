@@ -3,7 +3,7 @@ from datetime import datetime
 
 import polars as pl
 
-from modules.primitives.decorators import measure_time
+from modules.primitives.instrumentation import measure_time
 from modules.primitives.timeutils import kst_to_utc_range
 
 

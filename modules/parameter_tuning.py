@@ -8,7 +8,7 @@ from shapely.geometry import Point
 
 from modules.haversine import haversine_expr
 from modules.primitives.config import MAX_CANDIDATES
-from modules.primitives.decorators import measure_time
+from modules.primitives.instrumentation import measure_time
 from modules.primitives.schema import GeographicPositionSchema, validate_schema_columns
 
 

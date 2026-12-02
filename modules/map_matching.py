@@ -6,7 +6,7 @@ import polars as pl
 from shapely.geometry import Point
 
 from modules.primitives.config import MAX_CANDIDATES
-from modules.primitives.decorators import measure_time
+from modules.primitives.instrumentation import measure_time
 from modules.primitives.schema import (
     CandidatePositionSchema,
     ProjectedPositionSchema,

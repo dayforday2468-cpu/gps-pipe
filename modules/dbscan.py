@@ -1,7 +1,7 @@
 import polars as pl
 
 from modules.haversine import haversine_expr
-from modules.primitives.decorators import measure_time
+from modules.primitives.instrumentation import measure_time
 from modules.primitives.schema import (
     RawPositionSchema,
     PositionSegmentSchema,

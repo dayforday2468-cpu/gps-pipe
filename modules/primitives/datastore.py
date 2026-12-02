@@ -3,7 +3,7 @@ from pathlib import Path
 import polars as pl
 from pydantic import BaseModel
 
-from modules.primitives.decorators import measure_time
+from modules.primitives.instrumentation import measure_time
 from modules.primitives.config import BATCH_SIZE
 
 

@@ -2,7 +2,7 @@ import polars as pl
 from pyproj import Transformer
 from shapely.geometry import LineString, Point
 
-from modules.primitives.decorators import measure_time
+from modules.primitives.instrumentation import measure_time
 from modules.primitives.schema import (
     CartesianPositionSchema,
     GeographicPositionSchema,

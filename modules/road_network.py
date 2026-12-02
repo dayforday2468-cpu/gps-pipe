@@ -16,7 +16,7 @@ from modules.primitives.config import (
     ROAD_NETWORK_VIEW_MARGIN,
     ROAD_NETWORK_DIR,
 )
-from modules.primitives.decorators import measure_time
+from modules.primitives.instrumentation import measure_time
 from modules.primitives.schema import (
     CandidatePositionSchema,
     GeographicPositionSchema,
