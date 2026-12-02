@@ -126,6 +126,28 @@ def find_knee(
 
 
 @measure_time
+def estimate_st_dbscan_parameters(
+    positions: pl.DataFrame,
+) -> tuple[int, float, float]:
+    min_pts = estimate_min_pts(len(positions))
+
+    spatial_k_distances = calculate_spatial_k_distances(
+        positions,
+        k=min_pts,
+    )
+
+    temporal_k_distances = calculate_temporal_k_distances(
+        positions,
+        k=min_pts,
+    )
+
+    eps_space = find_knee(spatial_k_distances)
+    eps_time = find_knee(temporal_k_distances)
+
+    return min_pts, eps_space, eps_time
+
+
+@measure_time
 def calculate_road_k_distances(
     positions: pl.DataFrame,
     edges: gpd.GeoDataFrame,

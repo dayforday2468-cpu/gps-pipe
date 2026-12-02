@@ -3,12 +3,7 @@ from datetime import datetime
 import polars as pl
 
 from modules.dbscan import st_dbscan
-from modules.parameter_tuning import (
-    estimate_min_pts,
-    calculate_spatial_k_distances,
-    calculate_temporal_k_distances,
-    find_knee,
-)
+from modules.parameter_tuning import estimate_st_dbscan_parameters
 from modules.primitives.datafilter import filter_points
 from modules.primitives.pipeline import initialize_pipeline
 from modules.primitives.schema import PositionState
@@ -28,20 +23,9 @@ if __name__ == "__main__":
         end,
     )
 
-    min_pts = estimate_min_pts(len(positions))
-
-    spatial_k_distances = calculate_spatial_k_distances(
+    min_pts, eps_space, eps_time = estimate_st_dbscan_parameters(
         positions,
-        k=min_pts,
     )
-
-    temporal_k_distances = calculate_temporal_k_distances(
-        positions,
-        k=min_pts,
-    )
-
-    eps_space = find_knee(spatial_k_distances)
-    eps_time = find_knee(temporal_k_distances)
 
     position_segments, clusters, movements = st_dbscan(
         positions,
