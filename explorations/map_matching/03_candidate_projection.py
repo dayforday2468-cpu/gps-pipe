@@ -6,7 +6,7 @@ from modules.dbscan import st_dbscan
 from modules.map_matching import generate_candidate_positions
 from modules.parameter_tuning import (
     estimate_min_pts,
-    calculate_road_k_distances,
+    estimate_search_radius,
     calculate_spatial_k_distances,
     calculate_temporal_k_distances,
     find_knee,
@@ -79,15 +79,10 @@ if __name__ == "__main__":
     )
 
     # 후보 도로 탐색을 위한 search radius를 추정한다.
-    road_k = 3
-
-    road_k_distances = calculate_road_k_distances(
+    search_radius = estimate_search_radius(
         projected_positions,
         road_network.edges,
-        k=road_k,
     )
-
-    search_radius = road_k_distances.quantile(0.95)
 
     candidate_positions = generate_candidate_positions(
         projected_positions,

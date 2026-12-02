@@ -11,7 +11,7 @@ from modules.parameter_tuning import (
     calculate_temporal_k_distances,
     find_knee,
 )
-from modules.primitives.config import ROAD_NETWORK_VIEW_MARGIN
+from modules.primitives.config import MAX_CANDIDATES, ROAD_NETWORK_VIEW_MARGIN
 from modules.primitives.datafilter import filter_points
 from modules.primitives.pipeline import initialize_pipeline
 from modules.primitives.schema import PositionState
@@ -78,7 +78,7 @@ if __name__ == "__main__":
     )
 
     # 각 GPS point에서 k번째로 가까운 도로까지의 거리를 계산한다.
-    road_k = 3
+    road_k = MAX_CANDIDATES
 
     road_k_distances = calculate_road_k_distances(
         projected_positions,

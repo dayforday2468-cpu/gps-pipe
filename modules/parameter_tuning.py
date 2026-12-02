@@ -7,6 +7,7 @@ from shapely.geometry import Point
 
 
 from modules.haversine import haversine_expr
+from modules.primitives.config import MAX_CANDIDATES
 from modules.primitives.decorators import measure_time
 from modules.primitives.schema import GeographicPositionSchema, validate_schema_columns
 
@@ -177,3 +178,18 @@ def calculate_road_k_distances(
         f"{k}_nearest_road_distance",
         distances,
     ).sort(descending=True)
+
+
+@measure_time
+def estimate_search_radius(
+    positions: pl.DataFrame,
+    edges: gpd.GeoDataFrame,
+    quantile: float = 0.95,
+) -> float:
+    road_k_distances = calculate_road_k_distances(
+        positions,
+        edges,
+        k=MAX_CANDIDATES,
+    )
+
+    return road_k_distances.quantile(quantile)

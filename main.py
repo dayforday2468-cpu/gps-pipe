@@ -10,7 +10,7 @@ from modules.interpolation import (
 from modules.map_matching import generate_candidate_positions, viterbi_map_matching
 from modules.parameter_tuning import (
     estimate_st_dbscan_parameters,
-    calculate_road_k_distances,
+    estimate_search_radius,
 )
 from modules.primitives.config import (
     PROCESSED_DIR,
@@ -110,15 +110,10 @@ if __name__ == "__main__":
     )
 
     # Map Matching 후보 탐색을 위한 search radius를 추정한다.
-    road_k = 3
-
-    road_k_distances = calculate_road_k_distances(
+    search_radius = estimate_search_radius(
         projected_positions,
         road_network.edges,
-        k=road_k,
     )
-
-    search_radius = road_k_distances.quantile(0.95)
 
     # Search radius 내의 도로에 projection하여 후보 위치를 생성한다.
     candidate_positions = generate_candidate_positions(

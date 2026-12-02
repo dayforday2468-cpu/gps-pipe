@@ -13,7 +13,7 @@ from modules.map_matching import (
 )
 from modules.parameter_tuning import (
     estimate_min_pts,
-    calculate_road_k_distances,
+    estimate_search_radius,
     calculate_spatial_k_distances,
     calculate_temporal_k_distances,
     find_knee,
@@ -100,13 +100,10 @@ if __name__ == "__main__":
     )
 
     # Candidate search radius 추정
-    road_k_distances = calculate_road_k_distances(
+    search_radius = estimate_search_radius(
         projected_moving_positions,
         road_network.edges,
-        k=3,
     )
-
-    search_radius = road_k_distances.quantile(0.95)
 
     candidate_positions = generate_candidate_positions(
         projected_moving_positions,
