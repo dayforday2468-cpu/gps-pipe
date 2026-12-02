@@ -14,15 +14,11 @@ from modules.primitives.dataload import (
 )
 from modules.primitives.datastore import load_csv_batches, save_batches
 from modules.primitives.decorators import measure_time
-from modules.primitives.logger import get_logger
 from modules.primitives.schema import (
     ActivitySchema,
     RawPositionSchema,
     VisitSchema,
 )
-
-logger = get_logger(__name__)
-
 
 def init_data_directory() -> None:
     data_dir = Path(DATA_DIR)
@@ -41,7 +37,6 @@ def init_data_directory() -> None:
         else:
             path.unlink()
 
-    logger.debug("initialize data directory")
 
 
 @dataclass
