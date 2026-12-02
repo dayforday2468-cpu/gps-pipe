@@ -1,7 +1,6 @@
 from datetime import datetime
 
 
-from modules.primitives.config import ROAD_NETWORK_VIEW_MARGIN
 from modules.primitives.datafilter import filter_points
 from modules.primitives.pipeline import initialize_pipeline
 from modules.primitives.visualization import GPSVisualizer
@@ -23,7 +22,6 @@ if __name__ == "__main__":
 
     road_network = load_road_network(
         raw_filtered,
-        margin=ROAD_NETWORK_VIEW_MARGIN,
     )
 
     projected_positions = project_positions(

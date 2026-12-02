@@ -14,7 +14,6 @@ from modules.parameter_tuning import (
 )
 from modules.primitives.config import (
     PROCESSED_DIR,
-    ROAD_NETWORK_VIEW_MARGIN,
 )
 from modules.primitives.datafilter import filter_points
 from modules.primitives.datastore import save_dataframe
@@ -94,7 +93,6 @@ if __name__ == "__main__":
     # Map Matching을 위한 도로망을 불러오고 평면 좌표계로 변환한다.
     road_network = load_road_network(
         moving_positions,
-        margin=ROAD_NETWORK_VIEW_MARGIN,
     )
 
     # GPS 좌표를 도로망과 동일한 좌표계의 x, y 좌표로 변환한다.

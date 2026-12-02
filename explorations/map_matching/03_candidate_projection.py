@@ -11,7 +11,6 @@ from modules.parameter_tuning import (
     calculate_temporal_k_distances,
     find_knee,
 )
-from modules.primitives.config import ROAD_NETWORK_VIEW_MARGIN
 from modules.primitives.datafilter import filter_points
 from modules.primitives.pipeline import initialize_pipeline
 from modules.primitives.schema import PositionState
@@ -70,7 +69,6 @@ if __name__ == "__main__":
     # 도로망과 GPS point를 동일한 평면 좌표계로 변환한다.
     road_network = load_road_network(
         moving_positions,
-        margin=ROAD_NETWORK_VIEW_MARGIN,
     )
 
     projected_positions = project_positions(

@@ -13,6 +13,7 @@ from shapely.geometry import LineString
 from modules.primitives.config import (
     EARTH_RADIUS,
     ROAD_NETWORK_CACHE_MARGIN,
+    ROAD_NETWORK_VIEW_MARGIN,
     ROAD_NETWORK_DIR,
 )
 from modules.primitives.decorators import measure_time
@@ -141,8 +142,8 @@ def _prepare_road_network(
 @measure_time
 def load_road_network(
     positions: pl.DataFrame,
-    margin: float,
 ) -> RoadNetwork:
+    margin = ROAD_NETWORK_VIEW_MARGIN
     if margin < 0:
         raise ValueError("margin must be greater than or equal to 0")
 

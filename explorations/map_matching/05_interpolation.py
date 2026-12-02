@@ -18,7 +18,6 @@ from modules.parameter_tuning import (
     calculate_temporal_k_distances,
     find_knee,
 )
-from modules.primitives.config import ROAD_NETWORK_VIEW_MARGIN
 from modules.primitives.datafilter import filter_points
 from modules.primitives.pipeline import initialize_pipeline
 from modules.primitives.schema import PositionState
@@ -71,7 +70,6 @@ if __name__ == "__main__":
     # 도로망 로드
     road_network = load_road_network(
         raw_positions,
-        margin=ROAD_NETWORK_VIEW_MARGIN,
     )
 
     # 전체 position을 projection한 뒤 segment 정보를 결합한다.
