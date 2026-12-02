@@ -3,7 +3,6 @@ import polars as pl
 from collections.abc import Iterator
 
 from modules.primitives.config import BATCH_SIZE
-from modules.primitives.decorators import measure_generator_time
 
 
 def _extract_raw_segments(path: str, key: str):
@@ -45,7 +44,6 @@ def _batch_records(records, batch_size: int):
         yield batch
 
 
-@measure_generator_time
 def load_raw_positions_batches(
     path: str,
     batch_size: int = BATCH_SIZE,
@@ -103,7 +101,6 @@ def load_raw_positions_batches(
         yield df
 
 
-@measure_generator_time
 def load_timeline_paths_batches(
     path: str,
     batch_size: int = BATCH_SIZE,
@@ -166,7 +163,6 @@ def load_timeline_paths_batches(
         yield df
 
 
-@measure_generator_time
 def load_visits_batches(
     path: str,
     batch_size: int = BATCH_SIZE,
@@ -232,7 +228,6 @@ def load_visits_batches(
         yield df
 
 
-@measure_generator_time
 def load_activities_batches(
     path: str,
     batch_size: int = BATCH_SIZE,

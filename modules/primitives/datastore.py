@@ -3,7 +3,7 @@ from pathlib import Path
 import polars as pl
 from pydantic import BaseModel
 
-from modules.primitives.decorators import measure_time, measure_generator_time
+from modules.primitives.decorators import measure_time
 from modules.primitives.config import BATCH_SIZE
 
 
@@ -29,7 +29,6 @@ def _validate_batch(
         schema.model_validate(row, strict=True)
 
 
-@measure_time
 def save_batches(
     batches: Iterator[pl.DataFrame],
     path: str,
@@ -63,7 +62,6 @@ def save_dataframe(
     df.select(list(schema.model_fields.keys())).write_csv(output_path)
 
 
-@measure_generator_time
 def load_csv_batches(
     path: str, schema: type[BaseModel], batch_size: int = BATCH_SIZE
 ) -> Iterator[pl.DataFrame]:

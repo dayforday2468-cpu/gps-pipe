@@ -13,6 +13,7 @@ from modules.primitives.dataload import (
     load_visits_batches,
 )
 from modules.primitives.datastore import load_csv_batches, save_batches
+from modules.primitives.decorators import measure_time
 from modules.primitives.logger import get_logger
 from modules.primitives.schema import (
     ActivitySchema,
@@ -100,6 +101,7 @@ def extract_and_save() -> None:
     )
 
 
+@measure_time
 def initialize_pipeline() -> DataBatches:
     init_data_directory()
     extract_and_save()

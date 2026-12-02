@@ -43,7 +43,6 @@ def project_positions(
     )
 
 
-@measure_time
 def unproject_positions(
     positions: pl.DataFrame,
     source_crs,

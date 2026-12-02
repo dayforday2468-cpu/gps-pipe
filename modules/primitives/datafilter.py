@@ -34,7 +34,6 @@ def filter_points(
     return pl.concat(filtered_batches)
 
 
-@measure_time
 def filter_intervals(
     batches: Iterator[pl.DataFrame],
     start: datetime,

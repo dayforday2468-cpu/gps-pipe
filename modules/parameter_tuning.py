@@ -41,7 +41,6 @@ def _calculate_k_distances(
     return pl.Series("k_distance", distances).sort(descending=True)
 
 
-@measure_time
 def calculate_spatial_k_distances(
     df: pl.DataFrame,
     k: int,
@@ -66,7 +65,6 @@ def calculate_spatial_k_distances(
     )
 
 
-@measure_time
 def calculate_temporal_k_distances(
     df: pl.DataFrame,
     k: int,
@@ -86,7 +84,6 @@ def calculate_temporal_k_distances(
     )
 
 
-@measure_time
 def find_knee(
     values: pl.Series,
     normalize: bool = True,
@@ -148,7 +145,6 @@ def estimate_st_dbscan_parameters(
     return min_pts, eps_space, eps_time
 
 
-@measure_time
 def calculate_road_k_distances(
     positions: pl.DataFrame,
     edges: gpd.GeoDataFrame,
