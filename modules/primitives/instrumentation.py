@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel
 
+from modules.primitives.config import TIMING_LOG_DIR
 from modules.primitives.logger import get_logger
 
 
@@ -36,13 +37,13 @@ _output_path: Path | None = None
 
 def initialize_instrumentation(
     script_path: str,
-    log_dir: Path = Path("logs/timing"),
 ) -> Path:
     global _output_path
 
     if _timing_stack or _records:
         raise RuntimeError("Cannot initialize instrumentation with pending measurements")
 
+    log_dir = Path(TIMING_LOG_DIR)
     log_dir.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
     output_path = log_dir / f"{timestamp}_{Path(script_path).stem}.jsonl"

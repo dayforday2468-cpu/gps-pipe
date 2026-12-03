@@ -16,3 +16,6 @@ ROAD_NETWORK_VIEW_MARGIN = 1_000  # meters
 
 # Map matching
 MAX_CANDIDATES = 5
+
+# Timing logs
+TIMING_LOG_DIR = "logs/timing"
