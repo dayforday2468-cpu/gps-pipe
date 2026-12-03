@@ -143,18 +143,11 @@ def _prepare_road_network(
 def load_road_network(
     positions: pl.DataFrame,
 ) -> RoadNetwork:
-    margin = ROAD_NETWORK_VIEW_MARGIN
-    if margin < 0:
-        raise ValueError("margin must be greater than or equal to 0")
-
-    if margin > ROAD_NETWORK_CACHE_MARGIN:
-        raise ValueError("margin must not exceed ROAD_NETWORK_CACHE_MARGIN")
-
     bounds = _calculate_bounds(positions)
 
     requested_bounds = _expand_bounds(
         bounds,
-        margin=margin,
+        margin=ROAD_NETWORK_VIEW_MARGIN,
     )
 
     if GRAPH_PATH.exists() and METADATA_PATH.exists():
