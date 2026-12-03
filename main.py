@@ -18,7 +18,7 @@ from modules.primitives.config import (
 from modules.primitives.datafilter import filter_points
 from modules.primitives.datastore import save_dataframe
 from modules.primitives.instrumentation import initialize_instrumentation
-from modules.primitives.pipeline import initialize_pipeline
+from modules.primitives.data_initialization import initialize_data
 from modules.primitives.schema import (
     CandidatePositionSchema,
     CorrectedPositionSchema,
@@ -36,7 +36,7 @@ from modules.road_network import load_road_network
 if __name__ == "__main__":
     initialize_instrumentation(__file__)
 
-    batches = initialize_pipeline()
+    batches = initialize_data()
 
     # 하루치 데이터 필터링
     start = datetime(2026, 8, 1, 7, 0)

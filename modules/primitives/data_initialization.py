@@ -20,7 +20,7 @@ from modules.primitives.schema import (
     VisitSchema,
 )
 
-def init_data_directory() -> None:
+def reset_data_directory() -> None:
     data_dir = Path(DATA_DIR)
 
     preserved_paths = {
@@ -70,7 +70,7 @@ class DataBatches:
         )
 
 
-def extract_and_save() -> None:
+def extract_and_save_data() -> None:
     save_batches(
         load_raw_positions_batches(SOURCE_PATH),
         f"{DATA_DIR}/raw_positions.csv",
@@ -97,7 +97,7 @@ def extract_and_save() -> None:
 
 
 @measure_time
-def initialize_pipeline() -> DataBatches:
-    init_data_directory()
-    extract_and_save()
+def initialize_data() -> DataBatches:
+    reset_data_directory()
+    extract_and_save_data()
     return DataBatches()
