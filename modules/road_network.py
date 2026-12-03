@@ -2,7 +2,6 @@ import json
 import math
 from pathlib import Path
 from dataclasses import dataclass
-from typing import NamedTuple
 
 import networkx as nx
 import geopandas as gpd
@@ -27,7 +26,7 @@ GRAPH_PATH = Path(ROAD_NETWORK_DIR) / "road_network.graphml"
 METADATA_PATH = Path(ROAD_NETWORK_DIR) / "metadata.json"
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class RoadNetwork:
     network: nx.MultiGraph
     edges: gpd.GeoDataFrame
@@ -44,11 +43,15 @@ class RoadNetwork:
         )
 
 
-class Bounds(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Bounds:
     west: float
     south: float
     east: float
     north: float
+
+    def as_tuple(self) -> tuple[float, float, float, float]:
+        return self.west, self.south, self.east, self.north
 
 
 def _calculate_bounds(
@@ -126,7 +129,7 @@ def _prepare_road_network(
 ) -> nx.MultiGraph:
     truncated_graph = ox.truncate.truncate_graph_bbox(
         graph,
-        bounds,
+        bounds.as_tuple(),
         truncate_by_edge=True,
     )
 
@@ -179,7 +182,7 @@ def load_road_network(
     )
 
     graph = ox.graph_from_bbox(
-        cache_bounds,
+        cache_bounds.as_tuple(),
         network_type="drive",
     )
 
