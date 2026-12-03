@@ -6,7 +6,7 @@ from time import perf_counter
 from typing import Literal
 from uuid import uuid4
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from modules.primitives.config import TIMING_LOG_DIR
 from modules.primitives.logger import get_logger
@@ -21,6 +21,8 @@ class TimingFrame:
 
 
 class TimingRecord(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
     span_id: str
     parent_id: str | None
     name: str

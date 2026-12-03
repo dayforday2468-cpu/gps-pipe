@@ -39,7 +39,7 @@ def reset_data_directory() -> None:
 
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class DataBatches:
     @property
     def raw_positions(self) -> Iterator[pl.DataFrame]:
