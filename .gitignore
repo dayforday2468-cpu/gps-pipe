@@ -1,6 +1,9 @@
 # Project data
 data/
 
+# Generated logs
+logs/
+
 # Python virtual environment
 .venv/
 
