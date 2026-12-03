@@ -4,9 +4,12 @@ import matplotlib.pyplot as plt
 
 from modules.parameter_tuning import calculate_spatial_k_distances, find_knee, estimate_min_pts
 from modules.primitives.datafilter import filter_points
+from modules.primitives.instrumentation import initialize_instrumentation
 from modules.primitives.pipeline import initialize_pipeline
 
 if __name__ == "__main__":
+    initialize_instrumentation(__file__)
+
     batches = initialize_pipeline()
 
     start = datetime(2026, 8, 1, 7, 0)

@@ -15,6 +15,7 @@ from modules.parameter_tuning import (
     find_knee,
 )
 from modules.primitives.datafilter import filter_points
+from modules.primitives.instrumentation import initialize_instrumentation
 from modules.primitives.pipeline import initialize_pipeline
 from modules.primitives.schema import PositionState
 from modules.primitives.visualization import GPSVisualizer
@@ -23,6 +24,8 @@ from modules.road_network import load_road_network
 
 
 if __name__ == "__main__":
+    initialize_instrumentation(__file__)
+
     batches = initialize_pipeline()
 
     start = datetime(2026, 8, 1, 7, 0)

@@ -3,10 +3,13 @@ from datetime import datetime
 import polars as pl
 
 from modules.primitives.datafilter import filter_intervals, filter_points
+from modules.primitives.instrumentation import initialize_instrumentation
 from modules.primitives.pipeline import initialize_pipeline
 from modules.primitives.visualization import GPSVisualizer
 
 if __name__ == "__main__":
+    initialize_instrumentation(__file__)
+
     batches = initialize_pipeline()
 
     # 하루치 데이터 필터링
