@@ -51,12 +51,14 @@ class MovementSchema(BaseModel):
 
 class ProjectedPositionSchema(BaseModel):
     position_id: int = Field(ge=0)
+    movement_id: int = Field(ge=0)
     x: float
     y: float
 
 
 class CandidatePositionSchema(BaseModel):
     position_id: int = Field(ge=0)
+    movement_id: int = Field(ge=0)
 
     edge_u: int = Field(ge=0)
     edge_v: int = Field(ge=0)

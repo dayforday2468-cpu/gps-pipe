@@ -49,6 +49,7 @@ def _find_candidate_positions(
         candidates.append(
             CandidatePositionSchema(
                 position_id=position.position_id,
+                movement_id=position.movement_id,
                 edge_u=u,
                 edge_v=v,
                 edge_key=key,
@@ -257,7 +258,6 @@ def _viterbi_forward(
 @measure_time
 def viterbi_map_matching(
     graph: nx.MultiGraph,
-    movements: pl.DataFrame,
     projected_positions: pl.DataFrame,
     candidate_positions: pl.DataFrame,
     sigma_z: float,
@@ -279,51 +279,24 @@ def viterbi_map_matching(
     if beta <= 0:
         raise ValueError("beta must be greater than 0")
 
-    position_ids = projected_positions.get_column("position_id").to_list()
-
-    position_indices = {
-        position_id: index for index, position_id in enumerate(position_ids)
-    }
-
     projected_models = {
         row["position_id"]: ProjectedPositionSchema(**row)
         for row in projected_positions.iter_rows(named=True)
     }
 
-    candidate_groups = {
-        group.get_column("position_id")[0]: group
-        for group in candidate_positions.partition_by(
-            "position_id",
-            maintain_order=True,
-        )
-    }
-
     matched_candidates = []
 
-    for movement_row in movements.iter_rows(named=True):
-        head_position_id = movement_row["head_position_id"]
-        tail_position_id = movement_row["tail_position_id"]
-
-        head_index = position_indices[head_position_id]
-        tail_index = position_indices[tail_position_id]
-
-        movement_position_ids = position_ids[head_index : tail_index + 1]
-
-        movement_position_ids = [
-            position_id
-            for position_id in movement_position_ids
-            if position_id in candidate_groups
-        ]
-
-        if not movement_position_ids:
-            continue
-
+    for movement_candidates in candidate_positions.partition_by(
+        "movement_id",
+        maintain_order=True,
+    ):
+        movement_candidate_groups = sorted(
+            movement_candidates.partition_by("position_id", maintain_order=True),
+            key=lambda group: group["position_id"][0],
+        )
         movement_projected_positions = [
-            projected_models[position_id] for position_id in movement_position_ids
-        ]
-
-        movement_candidate_groups = [
-            candidate_groups[position_id] for position_id in movement_position_ids
+            projected_models[group["position_id"][0]]
+            for group in movement_candidate_groups
         ]
 
         final_scores, backpointers = _viterbi_forward(

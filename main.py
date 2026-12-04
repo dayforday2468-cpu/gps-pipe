@@ -91,7 +91,9 @@ if __name__ == "__main__":
     )
 
     # ST-DBSCAN에서 이동으로 분류된 GPS point를 선택한다.
-    moving_positions = clustered_data.filter(pl.col("state") == PositionState.MOVEMENT)
+    moving_positions = clustered_data.filter(
+        pl.col("state") == PositionState.MOVEMENT
+    ).rename({"segment_id": "movement_id"})
 
     # Map Matching을 위한 도로망을 불러오고 평면 좌표계로 변환한다.
     road_network = load_road_network(
@@ -135,7 +137,6 @@ if __name__ == "__main__":
 
     matched_positions = viterbi_map_matching(
         road_network.network,
-        movements,
         projected_positions,
         candidate_positions,
         sigma_z=sigma_z,

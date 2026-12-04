@@ -70,7 +70,7 @@ if __name__ == "__main__":
     # 후처리 결과에서 이동 point만 선택한다.
     moving_positions = segmented_positions.filter(
         pl.col("state") == PositionState.MOVEMENT.value
-    )
+    ).rename({"segment_id": "movement_id"})
 
     # 도로망과 GPS point를 동일한 평면 좌표계로 변환한다.
     road_network = load_road_network(
@@ -100,7 +100,6 @@ if __name__ == "__main__":
 
     matched_candidates = viterbi_map_matching(
         road_network.network,
-        movements,
         projected_positions,
         candidate_positions,
         sigma_z=sigma_z,

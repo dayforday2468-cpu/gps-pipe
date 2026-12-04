@@ -92,8 +92,10 @@ if __name__ == "__main__":
     projected_moving_positions = (
         projected_all_positions
         .filter(pl.col("state") == PositionState.MOVEMENT.value)
+        .rename({"segment_id": "movement_id"})
         .select(
             "position_id",
+            "movement_id",
             "x",
             "y",
         )
@@ -116,7 +118,6 @@ if __name__ == "__main__":
     matched_positions = (
         viterbi_map_matching(
             road_network.network,
-            movements,
             projected_moving_positions,
             candidate_positions,
             sigma_z=20.0,
