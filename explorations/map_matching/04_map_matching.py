@@ -6,11 +6,8 @@ from modules.map_matching import (
     viterbi_map_matching,
 )
 from modules.parameter_tuning import (
-    estimate_min_pts,
+    estimate_st_dbscan_parameters,
     estimate_search_radius,
-    calculate_spatial_k_distances,
-    calculate_temporal_k_distances,
-    find_knee,
 )
 from modules.primitives.datafilter import filter_points
 from modules.primitives.instrumentation import initialize_instrumentation
@@ -36,20 +33,9 @@ if __name__ == "__main__":
     )
 
     # ST-DBSCAN을 실행한다.
-    min_pts = estimate_min_pts(len(raw_positions))
-
-    spatial_k_distances = calculate_spatial_k_distances(
+    min_pts, eps_space, eps_time = estimate_st_dbscan_parameters(
         raw_positions,
-        k=min_pts,
     )
-
-    temporal_k_distances = calculate_temporal_k_distances(
-        raw_positions,
-        k=min_pts,
-    )
-
-    eps_space = find_knee(spatial_k_distances)
-    eps_time = find_knee(temporal_k_distances)
 
     position_segments, clusters, movements = st_dbscan(
         raw_positions,

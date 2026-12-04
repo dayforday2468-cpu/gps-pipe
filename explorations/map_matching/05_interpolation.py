@@ -10,11 +10,8 @@ from modules.map_matching import (
     viterbi_map_matching,
 )
 from modules.parameter_tuning import (
-    estimate_min_pts,
+    estimate_st_dbscan_parameters,
     estimate_search_radius,
-    calculate_spatial_k_distances,
-    calculate_temporal_k_distances,
-    find_knee,
 )
 from modules.primitives.datafilter import filter_points
 from modules.primitives.instrumentation import initialize_instrumentation
@@ -40,24 +37,8 @@ if __name__ == "__main__":
     )
 
     # ST-DBSCAN
-    min_pts = estimate_min_pts(len(raw_positions))
-
-    spatial_k_distances = calculate_spatial_k_distances(
+    min_pts, eps_space, eps_time = estimate_st_dbscan_parameters(
         raw_positions,
-        k=min_pts,
-    )
-
-    temporal_k_distances = calculate_temporal_k_distances(
-        raw_positions,
-        k=min_pts,
-    )
-
-    eps_space = find_knee(
-        spatial_k_distances,
-    )
-
-    eps_time = find_knee(
-        temporal_k_distances,
     )
 
     position_segments, clusters, movements = st_dbscan(
@@ -97,15 +78,12 @@ if __name__ == "__main__":
     )
 
     # Viterbi Map Matching
-    matched_positions = (
-        viterbi_map_matching(
-            road_network.network,
-            projected_positions,
-            candidate_positions,
-            sigma_z=20.0,
-            beta=50.0,
-        )
-        .sort("position_id")
+    matched_positions = viterbi_map_matching(
+        road_network.network,
+        projected_positions,
+        candidate_positions,
+        sigma_z=20.0,
+        beta=50.0,
     )
 
     # Matched position 사이의 공간 및 시간 경로를 보간한다.
