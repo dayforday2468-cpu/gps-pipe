@@ -10,6 +10,7 @@ from modules.primitives.instrumentation import measure_time
 from modules.primitives.schema import (
     CandidatePositionSchema,
     ProjectedPositionSchema,
+    PositionState,
     validate_schema_columns,
 )
 from modules.projection import project_point_to_edge
@@ -49,7 +50,7 @@ def _find_candidate_positions(
         candidates.append(
             CandidatePositionSchema(
                 position_id=position.position_id,
-                movement_id=position.movement_id,
+                movement_id=position.segment_id,
                 edge_u=u,
                 edge_v=v,
                 edge_key=key,
@@ -79,9 +80,14 @@ def generate_candidate_positions(
     if search_radius < 0:
         raise ValueError("search_radius must be greater than or equal to 0")
 
+    # Candidate positions are generated only for movement observations.
+    moving_positions = positions.filter(
+        pl.col("state") == PositionState.MOVEMENT
+    )
+
     candidates = []
 
-    for row in positions.iter_rows(named=True):
+    for row in moving_positions.iter_rows(named=True):
         position = ProjectedPositionSchema(**row)
 
         candidates.extend(
@@ -281,7 +287,9 @@ def viterbi_map_matching(
 
     projected_models = {
         row["position_id"]: ProjectedPositionSchema(**row)
-        for row in projected_positions.iter_rows(named=True)
+        for row in projected_positions.filter(
+            pl.col("state") == PositionState.MOVEMENT
+        ).iter_rows(named=True)
     }
 
     matched_candidates = []

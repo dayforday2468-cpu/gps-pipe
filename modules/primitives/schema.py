@@ -51,7 +51,8 @@ class MovementSchema(BaseModel):
 
 class ProjectedPositionSchema(BaseModel):
     position_id: int = Field(ge=0)
-    movement_id: int = Field(ge=0)
+    segment_id: int = Field(ge=0)
+    state: Literal[PositionState.STAY, PositionState.MOVEMENT, PositionState.REMOVED]
     x: float
     y: float
 

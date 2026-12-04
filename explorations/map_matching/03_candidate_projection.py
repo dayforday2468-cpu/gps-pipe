@@ -1,7 +1,5 @@
 from datetime import datetime
 
-import polars as pl
-
 from modules.dbscan import st_dbscan
 from modules.map_matching import generate_candidate_positions
 from modules.parameter_tuning import (
@@ -14,7 +12,6 @@ from modules.parameter_tuning import (
 from modules.primitives.datafilter import filter_points
 from modules.primitives.instrumentation import initialize_instrumentation
 from modules.primitives.data_initialization import initialize_data
-from modules.primitives.schema import PositionState
 from modules.primitives.visualization import GPSVisualizer
 from modules.projection import project_positions
 from modules.road_network import load_road_network
@@ -58,24 +55,19 @@ if __name__ == "__main__":
         min_pts=min_pts,
     )
 
-    segmented_positions = raw_positions.join(
+    clustered_data = raw_positions.join(
         position_segments,
         on="position_id",
         how="inner",
     )
 
-    # 후처리 결과에서 이동 point만 선택한다.
-    moving_positions = segmented_positions.filter(
-        pl.col("state") == PositionState.MOVEMENT.value
-    ).rename({"segment_id": "movement_id"})
-
-    # 도로망과 GPS point를 동일한 평면 좌표계로 변환한다.
+    # 전체 GPS 데이터를 기준으로 도로망을 준비하고 투영한다.
     road_network = load_road_network(
-        moving_positions,
+        clustered_data,
     )
 
     projected_positions = project_positions(
-        moving_positions,
+        clustered_data,
         road_network.network.graph["crs"],
     )
 
@@ -95,7 +87,7 @@ if __name__ == "__main__":
     print(f"Raw points: {raw_positions.height}")
     print(f"Clusters: {clusters.height}")
     print(f"Movements: {movements.height}")
-    print(f"Moving points: {projected_positions.height}")
+    print(f"Projected points: {projected_positions.height}")
     print(f"Candidate positions: {candidate_positions.height}")
     print(f"Search radius: {search_radius:.2f} m")
     print(candidate_positions.head())

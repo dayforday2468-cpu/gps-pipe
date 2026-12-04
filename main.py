@@ -1,7 +1,5 @@
 from datetime import datetime
 
-import polars as pl
-
 from modules.dbscan import st_dbscan
 from modules.interpolation import (
     build_corrected_positions,
@@ -26,7 +24,6 @@ from modules.primitives.schema import (
     ClusterSchema,
     MovementSchema,
     PositionSegmentSchema,
-    PositionState,
     ProjectedPositionSchema,
     RawPositionSchema,
 )
@@ -90,19 +87,14 @@ if __name__ == "__main__":
         how="inner",
     )
 
-    # ST-DBSCAN에서 이동으로 분류된 GPS point를 선택한다.
-    moving_positions = clustered_data.filter(
-        pl.col("state") == PositionState.MOVEMENT
-    ).rename({"segment_id": "movement_id"})
-
-    # Map Matching을 위한 도로망을 불러오고 평면 좌표계로 변환한다.
+    # 전체 GPS 데이터 범위에 대한 도로망을 불러온다.
     road_network = load_road_network(
-        moving_positions,
+        clustered_data,
     )
 
-    # GPS 좌표를 도로망과 동일한 좌표계의 x, y 좌표로 변환한다.
+    # 상태 정보와 segment_id를 유지하며 전체 GPS 데이터를 투영한다.
     projected_positions = project_positions(
-        moving_positions,
+        clustered_data,
         road_network.network.graph["crs"],
     )
 

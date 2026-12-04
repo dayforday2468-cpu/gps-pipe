@@ -9,7 +9,12 @@ from shapely.geometry import Point
 from modules.haversine import haversine_expr
 from modules.primitives.config import MAX_CANDIDATES
 from modules.primitives.instrumentation import measure_time
-from modules.primitives.schema import GeographicPositionSchema, validate_schema_columns
+from modules.primitives.schema import (
+    GeographicPositionSchema,
+    PositionState,
+    ProjectedPositionSchema,
+    validate_schema_columns,
+)
 
 
 def estimate_min_pts(n: int) -> int:
@@ -182,8 +187,20 @@ def estimate_search_radius(
     edges: gpd.GeoDataFrame,
     quantile: float = 0.95,
 ) -> float:
-    road_k_distances = calculate_road_k_distances(
+    validate_schema_columns(
         positions,
+        ProjectedPositionSchema,
+    )
+
+    moving_positions = positions.filter(
+        pl.col("state") == PositionState.MOVEMENT
+    )
+
+    if moving_positions.is_empty():
+        raise ValueError("no movement positions available to estimate search radius")
+
+    road_k_distances = calculate_road_k_distances(
+        moving_positions,
         edges,
         k=MAX_CANDIDATES,
     )

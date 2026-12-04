@@ -1,7 +1,5 @@
 from datetime import datetime
 
-import polars as pl
-
 from modules.dbscan import st_dbscan
 from modules.interpolation import (
     build_corrected_positions,
@@ -21,7 +19,6 @@ from modules.parameter_tuning import (
 from modules.primitives.datafilter import filter_points
 from modules.primitives.instrumentation import initialize_instrumentation
 from modules.primitives.data_initialization import initialize_data
-from modules.primitives.schema import PositionState
 from modules.primitives.visualization import GPSVisualizer
 from modules.projection import project_positions
 from modules.road_network import load_road_network
@@ -70,46 +67,31 @@ if __name__ == "__main__":
         min_pts=min_pts,
     )
 
-    # 도로망 로드
+    clustered_data = raw_positions.join(
+        position_segments,
+        on="position_id",
+        how="inner",
+    )
+
+    # 전체 GPS 데이터 범위에 대해 도로망을 준비한다.
     road_network = load_road_network(
-        raw_positions,
+        clustered_data,
     )
 
-    # 전체 position을 projection한 뒤 segment 정보를 결합한다.
-    projected_all_positions = (
-        project_positions(
-            raw_positions,
-            road_network.network.graph["crs"],
-        )
-        .join(
-            position_segments,
-            on="position_id",
-            how="left",
-        )
-    )
-
-    # movement point만 Map Matching에 사용한다.
-    projected_moving_positions = (
-        projected_all_positions
-        .filter(pl.col("state") == PositionState.MOVEMENT.value)
-        .rename({"segment_id": "movement_id"})
-        .select(
-            "position_id",
-            "movement_id",
-            "x",
-            "y",
-        )
-        .sort("position_id")
+    # segment_id 및 state를 유지하면서 전체 GPS 데이터를 투영한다.
+    projected_positions = project_positions(
+        clustered_data,
+        road_network.network.graph["crs"],
     )
 
     # Candidate search radius 추정
     search_radius = estimate_search_radius(
-        projected_moving_positions,
+        projected_positions,
         road_network.edges,
     )
 
     candidate_positions = generate_candidate_positions(
-        projected_moving_positions,
+        projected_positions,
         road_network.edges,
         search_radius=search_radius,
     )
@@ -118,7 +100,7 @@ if __name__ == "__main__":
     matched_positions = (
         viterbi_map_matching(
             road_network.network,
-            projected_moving_positions,
+            projected_positions,
             candidate_positions,
             sigma_z=20.0,
             beta=50.0,
@@ -130,12 +112,12 @@ if __name__ == "__main__":
     matched_path_points = interpolate_matched_paths(
         road_network.network,
         matched_positions,
-        raw_positions,
+        clustered_data,
     )
 
     # Map Matching 및 경로 보간 결과를 최종 trajectory로 조립한다.
     corrected_positions = build_corrected_positions(
-        raw_positions,
+        clustered_data,
         matched_positions,
         matched_path_points,
         road_network.network.graph["crs"],
