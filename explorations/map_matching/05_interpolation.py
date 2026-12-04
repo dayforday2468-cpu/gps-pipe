@@ -112,12 +112,12 @@ if __name__ == "__main__":
     matched_path_points = interpolate_matched_paths(
         road_network.network,
         matched_positions,
-        clustered_data,
+        projected_positions,
     )
 
     # Map Matching 및 경로 보간 결과를 최종 trajectory로 조립한다.
     corrected_positions = build_corrected_positions(
-        clustered_data,
+        projected_positions,
         matched_positions,
         matched_path_points,
         road_network.network.graph["crs"],

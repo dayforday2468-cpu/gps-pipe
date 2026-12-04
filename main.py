@@ -25,6 +25,7 @@ from modules.primitives.schema import (
     MovementSchema,
     PositionSegmentSchema,
     ProjectedPositionSchema,
+    StoredProjectedPositionSchema,
     RawPositionSchema,
 )
 from modules.projection import project_positions
@@ -101,7 +102,7 @@ if __name__ == "__main__":
     save_dataframe(
         projected_positions,
         f"{PROCESSED_DIR}/projected_positions.csv",
-        ProjectedPositionSchema,
+        StoredProjectedPositionSchema,
     )
 
     # Map Matching 후보 탐색을 위한 search radius를 추정한다.
@@ -145,7 +146,7 @@ if __name__ == "__main__":
     matched_path_points = interpolate_matched_paths(
         road_network.network,
         matched_positions,
-        clustered_data,
+        projected_positions,
     )
 
     save_dataframe(
@@ -156,7 +157,7 @@ if __name__ == "__main__":
 
     # Map Matching 및 경로 보간 결과를 최종 GPS trajectory로 조립한다.
     corrected_data = build_corrected_positions(
-        clustered_data,
+        projected_positions,
         matched_positions,
         matched_path_points,
         road_network.network.graph["crs"],

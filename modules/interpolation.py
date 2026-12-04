@@ -8,7 +8,7 @@ from modules.primitives.schema import (
     CandidatePositionSchema,
     MatchedPathPointSchema,
     PositionSource,
-    RawPositionSchema,
+    ProjectedPositionSchema,
     validate_schema_columns,
 )
 from modules.projection import unproject_positions
@@ -49,7 +49,7 @@ def _get_edge_length(
 def interpolate_matched_paths(
     graph: nx.MultiGraph,
     matched_positions: pl.DataFrame,
-    cleaned_positions: pl.DataFrame,
+    projected_positions: pl.DataFrame,
 ) -> pl.DataFrame:
     validate_schema_columns(
         matched_positions,
@@ -57,13 +57,13 @@ def interpolate_matched_paths(
     )
 
     validate_schema_columns(
-        cleaned_positions,
-        RawPositionSchema,
+        projected_positions,
+        ProjectedPositionSchema,
     )
 
     timestamps = {
         row["position_id"]: row["timestamp"]
-        for row in cleaned_positions.select(
+        for row in projected_positions.select(
             "position_id",
             "timestamp",
         ).iter_rows(named=True)
@@ -151,14 +151,14 @@ def interpolate_matched_paths(
 
 @measure_time
 def build_corrected_positions(
-    cleaned_positions: pl.DataFrame,
+    projected_positions: pl.DataFrame,
     matched_positions: pl.DataFrame,
     matched_path_points: pl.DataFrame,
     source_crs,
 ) -> pl.DataFrame:
     validate_schema_columns(
-        cleaned_positions,
-        RawPositionSchema,
+        projected_positions,
+        ProjectedPositionSchema,
     )
 
     validate_schema_columns(
@@ -183,7 +183,7 @@ def build_corrected_positions(
 
     # 원본 좌표를 유지한 point는 OBSERVED, 매칭된 point는 MATCHED로 구분한다.
     corrected_positions = (
-        cleaned_positions.select(
+        projected_positions.select(
             "position_id",
             "latitude",
             "longitude",

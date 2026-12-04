@@ -51,8 +51,20 @@ class MovementSchema(BaseModel):
 
 class ProjectedPositionSchema(BaseModel):
     position_id: int = Field(ge=0)
+
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    timestamp: datetime
+
     segment_id: int = Field(ge=0)
     state: Literal[PositionState.STAY, PositionState.MOVEMENT, PositionState.REMOVED]
+
+    x: float
+    y: float
+
+
+class StoredProjectedPositionSchema(BaseModel):
+    position_id: int = Field(ge=0)
     x: float
     y: float
 
