@@ -20,9 +20,6 @@ def project_positions(
         GeographicPositionSchema,
     )
 
-    if {"x", "y"} & set(positions.columns):
-        raise ValueError("x and y columns must not already exist")
-
     transformer = Transformer.from_crs(
         "EPSG:4326",
         target_crs,
@@ -37,9 +34,6 @@ def project_positions(
     return positions.with_columns(
         pl.Series("x", x),
         pl.Series("y", y),
-    ).drop(
-        "latitude",
-        "longitude",
     )
 
 
@@ -51,9 +45,6 @@ def unproject_positions(
         positions,
         CartesianPositionSchema,
     )
-
-    if {"latitude", "longitude"} & set(positions.columns):
-        raise ValueError("latitude and longitude columns must not already exist")
 
     transformer = Transformer.from_crs(
         source_crs,
@@ -69,9 +60,6 @@ def unproject_positions(
     return positions.with_columns(
         pl.Series("latitude", latitude),
         pl.Series("longitude", longitude),
-    ).drop(
-        "x",
-        "y",
     )
 
 
