@@ -70,6 +70,7 @@ def _find_candidate_positions(
 def generate_candidate_positions(
     positions: pl.DataFrame,
     edges: gpd.GeoDataFrame,
+    *,
     search_radius: float,
 ) -> pl.DataFrame:
     validate_schema_columns(
@@ -263,9 +264,10 @@ def _viterbi_forward(
 
 @measure_time
 def viterbi_map_matching(
-    graph: nx.MultiGraph,
     projected_positions: pl.DataFrame,
     candidate_positions: pl.DataFrame,
+    graph: nx.MultiGraph,
+    *,
     sigma_z: float,
     beta: float,
 ) -> pl.DataFrame:

@@ -77,9 +77,9 @@ if __name__ == "__main__":
     beta = 50.0
 
     matched_candidates = viterbi_map_matching(
-        road_network.network,
         projected_positions,
         candidate_positions,
+        road_network.network,
         sigma_z=sigma_z,
         beta=beta,
     )

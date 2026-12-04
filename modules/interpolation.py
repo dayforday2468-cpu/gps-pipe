@@ -47,9 +47,9 @@ def _get_edge_length(
 
 @measure_time
 def interpolate_matched_paths(
-    graph: nx.MultiGraph,
-    matched_positions: pl.DataFrame,
     projected_positions: pl.DataFrame,
+    matched_positions: pl.DataFrame,
+    graph: nx.MultiGraph,
 ) -> pl.DataFrame:
     validate_schema_columns(
         matched_positions,

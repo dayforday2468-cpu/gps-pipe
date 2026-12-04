@@ -129,9 +129,9 @@ if __name__ == "__main__":
     beta = 50.0
 
     matched_positions = viterbi_map_matching(
-        road_network.network,
         projected_positions,
         candidate_positions,
+        road_network.network,
         sigma_z=sigma_z,
         beta=beta,
     )
@@ -144,9 +144,9 @@ if __name__ == "__main__":
 
     # Matched position 사이의 최단 도로 경로를 보간한다.
     matched_path_points = interpolate_matched_paths(
-        road_network.network,
-        matched_positions,
         projected_positions,
+        matched_positions,
+        road_network.network,
     )
 
     save_dataframe(

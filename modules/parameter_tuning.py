@@ -48,6 +48,7 @@ def _calculate_k_distances(
 
 def calculate_spatial_k_distances(
     df: pl.DataFrame,
+    *,
     k: int,
 ) -> pl.Series:
     validate_schema_columns(
@@ -72,6 +73,7 @@ def calculate_spatial_k_distances(
 
 def calculate_temporal_k_distances(
     df: pl.DataFrame,
+    *,
     k: int,
 ) -> pl.Series:
     if "timestamp" not in df.columns:
@@ -91,6 +93,7 @@ def calculate_temporal_k_distances(
 
 def find_knee(
     values: pl.Series,
+    *,
     normalize: bool = True,
 ) -> float:
     if values.is_empty():
@@ -153,6 +156,7 @@ def estimate_st_dbscan_parameters(
 def calculate_road_k_distances(
     positions: pl.DataFrame,
     edges: gpd.GeoDataFrame,
+    *,
     k: int,
 ) -> pl.Series:
     if k < 1:
@@ -185,6 +189,7 @@ def calculate_road_k_distances(
 def estimate_search_radius(
     positions: pl.DataFrame,
     edges: gpd.GeoDataFrame,
+    *,
     quantile: float = 0.95,
 ) -> float:
     validate_schema_columns(

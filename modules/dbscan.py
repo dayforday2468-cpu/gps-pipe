@@ -188,6 +188,7 @@ def _create_segment_summaries(
 @measure_time
 def st_dbscan(
     df: pl.DataFrame,
+    *,
     eps_space: float,
     eps_time: float,
     min_pts: int,

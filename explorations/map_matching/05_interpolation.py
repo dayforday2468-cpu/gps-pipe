@@ -79,18 +79,18 @@ if __name__ == "__main__":
 
     # Viterbi Map Matching
     matched_positions = viterbi_map_matching(
-        road_network.network,
         projected_positions,
         candidate_positions,
+        road_network.network,
         sigma_z=20.0,
         beta=50.0,
     )
 
     # Matched position 사이의 공간 및 시간 경로를 보간한다.
     matched_path_points = interpolate_matched_paths(
-        road_network.network,
-        matched_positions,
         projected_positions,
+        matched_positions,
+        road_network.network,
     )
 
     # Map Matching 및 경로 보간 결과를 최종 trajectory로 조립한다.
