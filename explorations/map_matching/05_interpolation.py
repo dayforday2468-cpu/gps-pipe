@@ -129,7 +129,6 @@ if __name__ == "__main__":
     # Matched position 사이의 공간 및 시간 경로를 보간한다.
     matched_path_points = interpolate_matched_paths(
         road_network.network,
-        movements,
         matched_positions,
         raw_positions,
     )

@@ -152,7 +152,6 @@ if __name__ == "__main__":
     # Matched position 사이의 최단 도로 경로를 보간한다.
     matched_path_points = interpolate_matched_paths(
         road_network.network,
-        movements,
         matched_positions,
         clustered_data,
     )

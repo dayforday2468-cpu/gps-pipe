@@ -7,7 +7,6 @@ from modules.primitives.instrumentation import measure_time
 from modules.primitives.schema import (
     CandidatePositionSchema,
     MatchedPathPointSchema,
-    MovementSchema,
     PositionSource,
     RawPositionSchema,
     validate_schema_columns,
@@ -49,15 +48,9 @@ def _get_edge_length(
 @measure_time
 def interpolate_matched_paths(
     graph: nx.MultiGraph,
-    movements: pl.DataFrame,
     matched_positions: pl.DataFrame,
     cleaned_positions: pl.DataFrame,
 ) -> pl.DataFrame:
-    validate_schema_columns(
-        movements,
-        MovementSchema,
-    )
-
     validate_schema_columns(
         matched_positions,
         CandidatePositionSchema,
@@ -78,15 +71,11 @@ def interpolate_matched_paths(
 
     matched_path_points = []
 
-    for movement_row in movements.iter_rows(named=True):
-        movement = MovementSchema(**movement_row)
-
-        movement_matched_positions = matched_positions.filter(
-            pl.col("position_id").is_between(
-                movement.head_position_id,
-                movement.tail_position_id,
-            )
-        ).sort("position_id")
+    for movement_matched_positions in matched_positions.partition_by(
+        "movement_id",
+        maintain_order=True,
+    ):
+        movement_matched_positions = movement_matched_positions.sort("position_id")
 
         if movement_matched_positions.height < 2:
             continue
