@@ -8,6 +8,7 @@ from modules.primitives.schema import (
     CandidatePositionSchema,
     MatchedPathPointSchema,
     PositionSource,
+    PositionState,
     ProjectedPositionSchema,
     validate_schema_columns,
 )
@@ -181,9 +182,10 @@ def build_corrected_positions(
         "longitude",
     )
 
+    # REMOVED 상태의 GPS point는 최종 결과에서 제외한다.
     # 원본 좌표를 유지한 point는 OBSERVED, 매칭된 point는 MATCHED로 구분한다.
     corrected_positions = (
-        projected_positions.select(
+        projected_positions.filter(pl.col("state") != PositionState.REMOVED).select(
             "position_id",
             "latitude",
             "longitude",
